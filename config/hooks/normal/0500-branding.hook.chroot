@@ -1,0 +1,136 @@
+#!/bin/sh
+# Tizim ichida ishlaydi: nom, logotip, macOS ko'rinishi va sozlamalar.
+set -e
+. /usr/share/nuros-os.conf
+
+# ---------- 1. OS nomi (Sozlamalar > Haqida bo'limida ko'rinadi) ----------
+if [ ! -e /usr/lib/os-release.distrib ]; then
+  dpkg-divert --local --rename --add /usr/lib/os-release
+fi
+cat > /usr/lib/os-release <<EOF
+PRETTY_NAME="${OS_NAME} ${OS_VERSION} (${OS_CODENAME})"
+NAME="${OS_NAME}"
+VERSION_ID="${OS_VERSION}"
+VERSION="${OS_VERSION} (${OS_CODENAME})"
+VERSION_CODENAME=${DEBIAN_RELEASE}
+ID=${OS_ID}
+ID_LIKE=debian
+LOGO=${OS_ID}-logo
+HOME_URL="${OS_URL}"
+EOF
+ln -sf ../usr/lib/os-release /etc/os-release
+printf '%s %s \\n \\l\n\n' "${OS_NAME}" "${OS_VERSION}" > /etc/issue
+printf '%s %s\n' "${OS_NAME}" "${OS_VERSION}" > /etc/issue.net
+
+# ---------- 2. Yuklanish menyusi (GRUB) ----------
+mkdir -p /etc/default/grub.d
+cat > /etc/default/grub.d/"90-${OS_ID}.cfg" <<EOF
+GRUB_DISTRIBUTOR="${OS_NAME}"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+EOF
+
+# ---------- 3. Yuklanish ekrani (Plymouth) ----------
+if [ -d /usr/share/plymouth/themes/spinner ]; then
+  cp /usr/share/"${OS_ID}"/boot-logo.png /usr/share/plymouth/themes/spinner/watermark.png
+  plymouth-set-default-theme spinner || true
+fi
+
+# ---------- 4. O'rnatuvchi (Calamares) brendingi ----------
+B=/etc/calamares/branding/debian
+if [ -f "$B/branding.desc" ]; then
+  cp /usr/share/"${OS_ID}"/logo-256.png "$B/${OS_ID}-logo.png"
+  sed -i -E \
+    -e "s|^(\s*productName:).*|\1 \"${OS_NAME}\"|" \
+    -e "s|^(\s*shortProductName:).*|\1 \"${OS_NAME}\"|" \
+    -e "s|^(\s*version:).*|\1 \"${OS_VERSION}\"|" \
+    -e "s|^(\s*shortVersion:).*|\1 \"${OS_VERSION}\"|" \
+    -e "s|^(\s*versionedName:).*|\1 \"${OS_NAME} ${OS_VERSION}\"|" \
+    -e "s|^(\s*shortVersionedName:).*|\1 \"${OS_NAME} ${OS_VERSION}\"|" \
+    -e "s|^(\s*bootloaderEntryName:).*|\1 \"${OS_NAME}\"|" \
+    -e "s|^(\s*productUrl:).*|\1 \"${OS_URL}\"|" \
+    -e "s|^(\s*productLogo:).*|\1 \"${OS_ID}-logo.png\"|" \
+    -e "s|^(\s*productIcon:).*|\1 \"${OS_ID}-logo.png\"|" \
+    "$B/branding.desc"
+fi
+
+# O'rnatuvchi yorlig'ini topib, nomini o'zgartirish
+INSTALLER=""
+for f in /usr/share/applications/*.desktop; do
+  if grep -qE '^Exec=.*(calamares|install-debian)' "$f"; then
+    INSTALLER="$(basename "$f")"
+    sed -i -E "s|^Name(\[.*\])?=.*|Name=Install ${OS_NAME}|" "$f"
+    sed -i -E "s|^Icon=.*|Icon=${OS_ID}-logo|" "$f"
+    break
+  fi
+done
+
+# ---------- 5. macOS ko'rinishi (standart sozlamalar) ----------
+if [ "${THEME_VARIANT}" = "Dark" ]; then
+  ICONS="WhiteSur-dark"; SCHEME="prefer-dark"
+else
+  ICONS="WhiteSur"; SCHEME="default"
+fi
+THEME="WhiteSur-${THEME_VARIANT}"
+
+FAVS="'firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calculator.desktop', 'vlc.desktop', 'org.gnome.Software.desktop', 'org.gnome.Settings.desktop'"
+if [ -n "$INSTALLER" ]; then FAVS="'${INSTALLER}', ${FAVS}"; fi
+
+mkdir -p /etc/dconf/profile /etc/dconf/db/local.d
+printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
+
+cat > /etc/dconf/db/local.d/"00-${OS_ID}" <<EOF
+[org/gnome/desktop/interface]
+gtk-theme='${THEME}'
+icon-theme='${ICONS}'
+cursor-theme='WhiteSur-cursors'
+color-scheme='${SCHEME}'
+font-name='Inter 11'
+document-font-name='Inter 11'
+clock-show-weekday=true
+enable-hot-corners=true
+
+[org/gnome/desktop/wm/preferences]
+button-layout='close,minimize,maximize:'
+titlebar-font='Inter Bold 11'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/${OS_ID}/wallpaper.png'
+picture-uri-dark='file:///usr/share/backgrounds/${OS_ID}/wallpaper-dark.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/${OS_ID}/wallpaper.png'
+
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+natural-scroll=true
+
+[org/gnome/shell]
+enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'appindicatorsupport@rgcjonas.gmail.com']
+favorite-apps=[${FAVS}]
+
+[org/gnome/shell/extensions/user-theme]
+name='${THEME}'
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=false
+intellihide=true
+autohide=true
+dash-max-icon-size=48
+show-trash=true
+show-mounts=false
+show-show-apps-button=true
+show-apps-at-top=false
+apply-custom-theme=false
+custom-theme-shrink=true
+transparency-mode='DYNAMIC'
+running-indicator-style='DOTS'
+click-action='minimize-or-previews'
+
+[org/gnome/mutter]
+center-new-windows=true
+EOF
+
+dconf update
