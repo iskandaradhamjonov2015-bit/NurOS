@@ -9,17 +9,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    container:
-      image: debian:trixie
-      options: --privileged
     steps:
+      - name: Diskda joy bo'shatish
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift || true
+          df -h /
+
       - name: Kodni olish
         uses: actions/checkout@v4
 
-      - name: ISO yig'ish
+      - name: ISO yig'ish (Debian 13 ichida)
         run: |
           chmod +x build.sh
-          ./build.sh
+          docker run --rm --privileged -v "$PWD":/w -w /w debian:trixie ./build.sh
 
       - name: ISO'ni yuklab olish uchun saqlash
         uses: actions/upload-artifact@v4
