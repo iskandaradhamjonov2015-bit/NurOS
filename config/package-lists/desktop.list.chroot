@@ -1,0 +1,40 @@
+# Ish stoli (GNOME) va tizim
+gnome-core
+gdm3
+gnome-tweaks
+gnome-shell-extensions
+gnome-shell-extension-dashtodock
+gnome-shell-extension-appindicator
+gnome-software
+network-manager-gnome
+dconf-cli
+sudo
+
+# Ilovalar
+firefox-esr
+nautilus
+gnome-text-editor
+gnome-calculator
+gnome-terminal
+eog
+evince
+vlc
+file-roller
+
+# Shriftlar
+fonts-inter
+fonts-noto-color-emoji
+fonts-noto-core
+
+# Yuklanish ekrani
+plymouth
+plymouth-themes
+
+# Kompyuterga o'rnatuvchi dastur
+calamares
+calamares-settings-debian
+
+# Live tizim
+live-boot
+live-config
+live-config-systemd
