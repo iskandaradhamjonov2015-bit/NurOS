@@ -1,0 +1,39 @@
+name: NurOS ISO yig'ish
+
+on:
+  workflow_dispatch:      # "Run workflow" tugmasi bilan qo'lda ishga tushirish
+  push:
+    tags: ['v*']          # v1.0 kabi teg qo'yilganda avtomatik
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Kodni olish
+        uses: actions/checkout@v4
+
+      - name: ISO yig'ish
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: ISO'ni yuklab olish uchun saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: NurOS-ISO
+          path: |
+            out/*.iso
+            out/*.sha256
+          compression-level: 0
+          retention-days: 7
+
+      - name: Xato bo'lsa jurnalni saqlash
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: out/build.log
