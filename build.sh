@@ -24,7 +24,7 @@ apt-get install -y --no-install-recommends \
   live-build debootstrap xorriso squashfs-tools mtools dosfstools \
   grub-efi-amd64-bin grub-pc-bin syslinux syslinux-common isolinux \
   git ca-certificates sassc libglib2.0-dev-bin libxml2-utils rsync \
-  python3 python3-cairo fonts-dejavu-core
+  python3 python3-cairo fonts-dejavu-core gtk-update-icon-cache
 
 echo "==> Logotip va fon rasmlari chizilmoqda"
 python3 "$ROOT/tools/make_assets.py" "$ROOT/assets"
@@ -68,6 +68,8 @@ mkdir -p "$INC/usr/share/icons/hicolor/scalable/apps"
 cp "$ROOT/assets/logo.svg" "$INC/usr/share/icons/hicolor/scalable/apps/${OS_ID}-logo.svg"
 
 echo "==> 3/5  macOS uslubidagi mavzular yuklanmoqda (WhiteSur, GPL litsenziya)"
+# WhiteSur o'rnatuvchisi USER va HOME o'zgaruvchilarini talab qiladi (konteynerda ular bo'sh bo'ladi)
+export USER="${USER:-root}" HOME="${HOME:-/root}"
 TMP="$(mktemp -d)"
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git  "$TMP/gtk"
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git "$TMP/icons"
