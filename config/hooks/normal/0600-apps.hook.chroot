@@ -17,16 +17,14 @@ MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vn
 EOF
 
 mkdir -p /etc/xdg
-touch /etc/xdg/mimeapps.list
-if ! grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list; then
-  printf '[Default Applications]\n' >> /etc/xdg/mimeapps.list
-fi
-for m in application/x-ms-dos-executable application/x-msdownload \
-         application/vnd.microsoft.portable-executable application/x-msi \
-         application/x-ms-shortcut; do
-  sed -i "/^${m}=/d" /etc/xdg/mimeapps.list
-  sed -i "/^\[Default Applications\]/a ${m}=nuros-wine-run.desktop" /etc/xdg/mimeapps.list
-done
+cat > /etc/xdg/mimeapps.list <<'EOF'
+[Default Applications]
+application/x-ms-dos-executable=nuros-wine-run.desktop
+application/x-msdownload=nuros-wine-run.desktop
+application/vnd.microsoft.portable-executable=nuros-wine-run.desktop
+application/x-msi=nuros-wine-run.desktop
+application/x-ms-shortcut=nuros-wine-run.desktop
+EOF
 update-desktop-database /usr/share/applications 2>/dev/null || true
 
 # ---------- 2. Flathub: saytdagi "Install" tugmasi bilan dastur o'rnatish ----------
@@ -38,6 +36,7 @@ if command -v flatpak >/dev/null 2>&1; then
 fi
 
 # Internet bo'lmasa ham, birinchi ishga tushishda Flathub qo'shilsin
+mkdir -p /etc/systemd/system
 cat > /etc/systemd/system/nuros-flathub.service <<'EOF'
 [Unit]
 Description=NurOS: Flathub do'konini qo'shish
