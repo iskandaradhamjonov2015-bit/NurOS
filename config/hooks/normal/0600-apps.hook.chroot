@@ -1,0 +1,55 @@
+#!/bin/sh
+# NurOS 1.2: Windows dasturlari (.exe) va Flathub do'koni
+set -e
+
+# ---------- 1. .exe va .msi fayllarni ikki marta bosib ochish (Wine) ----------
+cat > /usr/share/applications/nuros-wine-run.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Windows dasturini ishga tushirish
+Name[en]=Run Windows program
+Comment=Windows (.exe, .msi) dasturlarini Wine orqali ochadi
+Exec=wine start /unix %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-shortcut;application/x-wine-extension-msp;
+EOF
+
+mkdir -p /etc/xdg
+touch /etc/xdg/mimeapps.list
+if ! grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list; then
+  printf '[Default Applications]\n' >> /etc/xdg/mimeapps.list
+fi
+for m in application/x-ms-dos-executable application/x-msdownload \
+         application/vnd.microsoft.portable-executable application/x-msi \
+         application/x-ms-shortcut; do
+  sed -i "/^${m}=/d" /etc/xdg/mimeapps.list
+  sed -i "/^\[Default Applications\]/a ${m}=nuros-wine-run.desktop" /etc/xdg/mimeapps.list
+done
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
+# ---------- 2. Flathub: saytdagi "Install" tugmasi bilan dastur o'rnatish ----------
+mkdir -p /etc/flatpak/remotes.d
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak remote-add --system --if-not-exists flathub \
+    https://dl.flathub.org/repo/flathub.flatpakrepo || \
+    echo "Ogohlantirish: Flathub hozir qo'shilmadi, birinchi ishga tushishda qo'shiladi"
+fi
+
+# Internet bo'lmasa ham, birinchi ishga tushishda Flathub qo'shilsin
+cat > /etc/systemd/system/nuros-flathub.service <<'EOF'
+[Unit]
+Description=NurOS: Flathub do'konini qo'shish
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/flatpak/repo/flathub.trustedkeys.gpg
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable nuros-flathub.service || true
