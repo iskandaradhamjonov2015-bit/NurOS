@@ -1,11 +1,12 @@
 # NurOS: macOS uslubidagi o'z operatsion tizimingiz
 
-NurOS Debian 13 (Linux) asosida qurilgan, ko'rinishi macOS'ga o'xshatilgan haqiqiy operatsion tizim:
-- pastki qismida macOS'dagidek **Dock** paneli bor, yuqorida menyu qatori;
+NurOS Debian 13 (Linux) asosida qurilgan, macOS va Windows ko'rinishini birlashtirgan haqiqiy operatsion tizim:
+- yuqorida macOS'dagidek menyu qatori, pastda Windows'dagidek panel va Start menyu (Windows 11 uslubida);
 - oyna tugmalari chap tomonda (qizil, sariq, yashil);
-- WhiteSur mavzusi, ikonkalari va kursori;
+- WhiteSur oyna mavzusi, Windows 11 uslubidagi Fluent ikonkalar;
+- tizim tili o'zbekcha, vaqt mintaqasi Toshkent;
 - o'z nomi, logotipi, fon rasmi va yuklanish ekrani bor;
-- USB fleshkadan ishga tushadi va **istalgan kompyuterga o'rnatiladi** ("Install NurOS" tugmasi orqali).
+- USB fleshkadan ishga tushadi va **istalgan kompyuterga o'rnatiladi** ("NurOS o'rnatish" tugmasi orqali).
 
 Logotip va fon rasmlari `tools/make_assets.py` orqali yig'ish vaqtida chiziladi.
 
@@ -20,7 +21,7 @@ Nomni o'zgartirish uchun `os.conf` faylini oching va `OS_NAME` hamda `OS_ID` qat
 3. **uploading an existing file** havolasini bosing. Shu papkadagi barcha fayl va papkalarni sudrab tashlang, so'ng **Commit changes** ni bosing.
    - Muhim: `.github` papkasi yashirin bo'lgani uchun yuklanmay qolishi mumkin. Bunday holda **Add file**, keyin **Create new file** ni bosing, nomiga `.github/workflows/build-iso.yml` deb yozing va shu nomdagi faylning ichidagi matnni nusxalab joylashtiring.
 4. **Actions** bo'limiga o'ting, chapdan **NurOS ISO yig'ish** ni tanlang, so'ng **Run workflow** tugmasini bosing.
-5. Taxminan 40–90 daqiqa kuting. Yashil belgi chiqqach, ish nomini bosing. Sahifa pastidagi **Artifacts** bo'limidan **NurOS-ISO** ni yuklab oling va zip faylni oching. Ichida `nuros-1.0-amd64.iso` bo'ladi.
+5. Taxminan 40–90 daqiqa kuting. Yashil belgi chiqqach, ish nomini bosing. Sahifa pastidagi **Artifacts** bo'limidan **NurOS-ISO** ni yuklab oling va zip faylni oching. Ichida `nuros-1.1-amd64.iso` bo'ladi.
 
 ## 2-yo'l: O'z kompyuteringizda yig'ish
 
@@ -40,10 +41,14 @@ Avval **VirtualBox**da sinab ko'ring:
 ## Haqiqiy kompyuterga o'rnatish
 1. ISO'ni **balenaEtcher** yoki **Rufus** (DD rejimida) yordamida USB fleshkaga yozing (kamida 8 GB).
 2. Kompyuterni fleshkadan yuklang (odatda F12, F9 yoki Esc tugmasi bilan).
-3. Ish stoli ochilgach, Dock'dagi **Install NurOS** ni bosing.
+3. Ish stoli ochilgach, pastki paneldagi **NurOS o'rnatish** ni bosing.
 
 > ⚠️ O'rnatish paytida diskdagi ma'lumotlar o'chib ketishi mumkin. Avval muhim fayllaringizdan nusxa oling.
 > NurOS faqat Intel va AMD (x86-64) kompyuterlarida ishlaydi. Apple M-seriyali Mac'larda ishlamaydi.
 
 ## Litsenziyalar
 Debian, GNOME va WhiteSur mavzusi ochiq kodli dasturlardir (GPL va boshqa erkin litsenziyalar), shuning uchun ularni o'zgartirib tarqatish ruxsat etilgan. NurOS tarkibida Apple yoki Microsoft kodi ham, logotipi ham yo'q.
+
+## O'zgarishlar tarixi
+- **1.1 (Yoz)**: yangi logotip; pastda Windows uslubidagi panel va Start menyu (Dash to Panel, ArcMenu); Fluent ikonkalar; ish stolida ikonkalar; o'zbek tili va Toshkent vaqti; yuklanish menyusida NurOS nomi va logotipi.
+- **1.0 (Bahor)**: birinchi versiya, macOS uslubidagi Dock.
