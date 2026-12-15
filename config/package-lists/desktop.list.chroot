@@ -3,7 +3,9 @@ gnome-core
 gdm3
 gnome-tweaks
 gnome-shell-extensions
-gnome-shell-extension-dashtodock
+gnome-shell-extension-dash-to-panel
+gnome-shell-extension-arc-menu
+gnome-shell-extension-desktop-icons-ng
 gnome-shell-extension-appindicator
 gnome-software
 network-manager-gnome
@@ -20,6 +22,11 @@ eog
 evince
 vlc
 file-roller
+
+# O'zbek tili
+locales
+firefox-esr-l10n-uz
+hunspell-uz
 
 # Shriftlar
 fonts-inter
