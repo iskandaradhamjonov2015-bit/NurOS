@@ -21,7 +21,7 @@ Nomni o'zgartirish uchun `os.conf` faylini oching va `OS_NAME` hamda `OS_ID` qat
 3. **uploading an existing file** havolasini bosing. Shu papkadagi barcha fayl va papkalarni sudrab tashlang, so'ng **Commit changes** ni bosing.
    - Muhim: `.github` papkasi yashirin bo'lgani uchun yuklanmay qolishi mumkin. Bunday holda **Add file**, keyin **Create new file** ni bosing, nomiga `.github/workflows/build-iso.yml` deb yozing va shu nomdagi faylning ichidagi matnni nusxalab joylashtiring.
 4. **Actions** bo'limiga o'ting, chapdan **NurOS ISO yig'ish** ni tanlang, so'ng **Run workflow** tugmasini bosing.
-5. Taxminan 40–90 daqiqa kuting. Yashil belgi chiqqach, ish nomini bosing. Sahifa pastidagi **Artifacts** bo'limidan **NurOS-ISO** ni yuklab oling va zip faylni oching. Ichida `nuros-1.1-amd64.iso` bo'ladi.
+5. Taxminan 40–90 daqiqa kuting. Yashil belgi chiqqach, ish nomini bosing. Sahifa pastidagi **Artifacts** bo'limidan **NurOS-ISO** ni yuklab oling va zip faylni oching. Ichida `nuros-1.2-amd64.iso` bo'ladi.
 
 ## 2-yo'l: O'z kompyuteringizda yig'ish
 
@@ -50,5 +50,6 @@ Avval **VirtualBox**da sinab ko'ring:
 Debian, GNOME va WhiteSur mavzusi ochiq kodli dasturlardir (GPL va boshqa erkin litsenziyalar), shuning uchun ularni o'zgartirib tarqatish ruxsat etilgan. NurOS tarkibida Apple yoki Microsoft kodi ham, logotipi ham yo'q.
 
 ## O'zgarishlar tarixi
+- **1.2 (Kuz)**: Windows dasturlari (.exe, .msi) ikki marta bosilganda Wine orqali ochiladi; Flathub do'koni qo'shildi, saytlardagi "Install" tugmasi bilan dastur o'rnatish mumkin.
 - **1.1 (Yoz)**: yangi logotip; pastda Windows uslubidagi panel va Start menyu (Dash to Panel, ArcMenu); Fluent ikonkalar; ish stolida ikonkalar; o'zbek tili va Toshkent vaqti; yuklanish menyusida NurOS nomi va logotipi.
 - **1.0 (Bahor)**: birinchi versiya, macOS uslubidagi Dock.
