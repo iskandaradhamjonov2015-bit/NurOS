@@ -58,17 +58,17 @@ INSTALLER=""
 for f in /usr/share/applications/*.desktop; do
   if grep -qE '^Exec=.*(calamares|install-debian)' "$f"; then
     INSTALLER="$(basename "$f")"
-    sed -i -E "s|^Name(\[.*\])?=.*|Name=Install ${OS_NAME}|" "$f"
+    sed -i -E "s|^Name(\[.*\])?=.*|Name=${OS_NAME} o'rnatish|" "$f"
     sed -i -E "s|^Icon=.*|Icon=${OS_ID}-logo|" "$f"
     break
   fi
 done
 
-# ---------- 5. macOS ko'rinishi (standart sozlamalar) ----------
+# ---------- 5. Ko'rinish: tepada macOS menyusi, pastda Windows paneli ----------
 if [ "${THEME_VARIANT}" = "Dark" ]; then
-  ICONS="WhiteSur-dark"; SCHEME="prefer-dark"
+  ICONS="Fluent-dark"; SCHEME="prefer-dark"
 else
-  ICONS="WhiteSur"; SCHEME="default"
+  ICONS="Fluent"; SCHEME="default"
 fi
 THEME="WhiteSur-${THEME_VARIANT}"
 
@@ -87,7 +87,7 @@ color-scheme='${SCHEME}'
 font-name='Inter 11'
 document-font-name='Inter 11'
 clock-show-weekday=true
-enable-hot-corners=true
+enable-hot-corners=false
 
 [org/gnome/desktop/wm/preferences]
 button-layout='close,minimize,maximize:'
@@ -103,31 +103,41 @@ picture-uri='file:///usr/share/backgrounds/${OS_ID}/wallpaper.png'
 
 [org/gnome/desktop/peripherals/touchpad]
 tap-to-click=true
-natural-scroll=true
 
 [org/gnome/shell]
-enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'appindicatorsupport@rgcjonas.gmail.com']
+enabled-extensions=['dash-to-panel@jderose9.github.com', 'arcmenu@arcmenu.com', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'appindicatorsupport@rgcjonas.gmail.com', 'ding@rastersoft.com']
 favorite-apps=[${FAVS}]
 
 [org/gnome/shell/extensions/user-theme]
 name='${THEME}'
 
-[org/gnome/shell/extensions/dash-to-dock]
-dock-position='BOTTOM'
-extend-height=false
-dock-fixed=false
-intellihide=true
-autohide=true
-dash-max-icon-size=48
+[org/gnome/shell/extensions/dash-to-panel]
+stockgs-keep-top-panel=true
+panel-position='BOTTOM'
+panel-positions='{"0":"BOTTOM"}'
+panel-size=46
+panel-sizes='{"0":46}'
+appicon-margin=4
+appicon-padding=6
+show-activities-button=false
+show-show-apps-button=false
+dot-position='BOTTOM'
+dot-style-focused='METRO'
+dot-style-unfocused='DOTS'
+show-favorites=true
+group-apps=true
+
+[org/gnome/shell/extensions/arcmenu]
+menu-layout='Eleven'
+menu-button-icon='Custom_Icon'
+custom-menu-button-icon='/usr/share/${OS_ID}/logo-128.png'
+position-in-panel='Left'
+menu-button-appearance='Icon'
+
+[org/gnome/shell/extensions/ding]
+show-home=true
 show-trash=true
-show-mounts=false
-show-show-apps-button=true
-show-apps-at-top=false
-apply-custom-theme=false
-custom-theme-shrink=true
-transparency-mode='DYNAMIC'
-running-indicator-style='DOTS'
-click-action='minimize-or-previews'
+show-volumes=false
 
 [org/gnome/mutter]
 center-new-windows=true
