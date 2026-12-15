@@ -27,7 +27,7 @@ apt-get install -y --no-install-recommends \
   python3 python3-cairo fonts-dejavu-core gtk-update-icon-cache sudo ncurses-bin
 
 echo "==> Logotip va fon rasmlari chizilmoqda"
-python3 "$ROOT/tools/make_assets.py" "$ROOT/assets"
+python3 "$ROOT/tools/make_assets.py" "$ROOT/assets" "$OS_NAME" "$OS_VERSION"
 
 WORK="$ROOT/work"
 OUT="$ROOT/out"
@@ -48,7 +48,17 @@ lb config \
   --iso-publisher "$OS_PUBLISHER" \
   --image-name "$OS_ID" \
   --memtest none \
-  --bootappend-live "boot=live components quiet splash hostname=${OS_ID} username=${LIVE_USER} locales=${LOCALE} keyboard-layouts=${KEYBOARDS}"
+  --bootappend-live "boot=live components quiet splash hostname=${OS_ID} username=${LIVE_USER} locales=${LOCALE} keyboard-layouts=${KEYBOARDS} timezone=${TIMEZONE}"
+
+# Yuklanish menyusi (ISO'dan ishga tushganda): Debian nomi va rasmi o'rniga NurOS
+mkdir -p config/bootloaders
+for d in /usr/share/live/build/bootloaders/*; do
+  [ -e "config/bootloaders/$(basename "$d")" ] || cp -a "$d" config/bootloaders/
+done
+find config/bootloaders -type f | sort > "$OUT/bootloader-files.txt"
+grep -rlI "Debian GNU/Linux" config/bootloaders | xargs -r sed -i "s|Debian GNU/Linux|${OS_NAME}|g" || true
+find config/bootloaders \( -name 'splash.svg.in' -o -name 'splash.svg' \) -exec cp "$ROOT/assets/splash.svg" {} \;
+find config/bootloaders -name 'splash.png' -exec cp "$ROOT/assets/splash.png" {} \;
 
 # Bizning paketlar ro'yxati, hook'lar va fayllar
 rsync -a "$ROOT/config/" "$WORK/config/"
@@ -74,11 +84,14 @@ TMP="$(mktemp -d)"
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git  "$TMP/gtk"
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-icon-theme.git "$TMP/icons"
 git clone --depth 1 https://github.com/vinceliuice/WhiteSur-cursors.git    "$TMP/cursors"
+git clone --depth 1 https://github.com/vinceliuice/Fluent-icon-theme.git    "$TMP/fluent"
 
 # GTK + GNOME Shell mavzusi (Apple logotipi o'rniga oddiy belgi)
 (cd "$TMP/gtk" && ./install.sh -d "$INC/usr/share/themes" -c Light -c Dark --shell -i simple)
 # Ikonkalar
 (cd "$TMP/icons" && ./install.sh -d "$INC/usr/share/icons")
+# Windows 11 uslubidagi Fluent ikonkalar
+(cd "$TMP/fluent" && ./install.sh -d "$INC/usr/share/icons")
 # Kursor
 cp -r "$TMP/cursors/dist" "$INC/usr/share/icons/WhiteSur-cursors"
 
