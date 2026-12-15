@@ -23,6 +23,12 @@ evince
 vlc
 file-roller
 
+# Windows dasturlari va Flathub (1.2)
+wine
+wine64
+flatpak
+gnome-software-plugin-flatpak
+
 # O'zbek tili
 locales
 firefox-esr-l10n-uz
